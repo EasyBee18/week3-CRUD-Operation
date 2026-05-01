@@ -27,6 +27,7 @@ app.patch('/todos/:id', (req, res) => {
   res.status(200).json(todo);
 });
 
+
 // DELETE Remove
 app.delete('/todos/:id', (req, res) => {
   const id = parseInt(req.params.id);
@@ -42,9 +43,55 @@ app.get('/todos/completed', (req, res) => {
   res.json(completed); // Custom Read!
 });
 
+
+
+//single  id search
+app.get('/todos/:id', (req, res) => {
+    const id = parseInt(req.params.id);
+
+    // to validate if value entered is a number for the ID
+    if (isNaN(id)) {
+        return res.status(400).json({ error: 'Invalid ID' });
+    }
+
+    //Find the todo been searched from user
+    const todo = todos.find(t => t.id === id);
+
+    //Return error if the todo is not found
+    if (!todo) {
+        return res.status(404).json({ error: 'Todo not found' });
+    }
+
+    // Return the found todo when the search is successful
+    res.status(200).json(todo);
+});
+
+
+// To validate the post request has task field
+
+app.post('/todos', (req, res) => {
+  const { task } = req.body;
+
+  // Validation for task inclusion.
+  if (!task || task.trim() === '') {
+    return res.status(400).json({
+      error: 'Task field is required'
+    });
+  }
+
+  const newTodo = {
+    id: todos.length + 1,
+    task: task.trim()
+  };
+
+  todos.push(newTodo);
+
+  res.status(201).json(newTodo);
+});
+
 app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error!' });
 });
 
-const PORT = 3002;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server on port ${PORT}`));
